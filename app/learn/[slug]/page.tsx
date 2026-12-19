@@ -7,14 +7,17 @@ import ShareButton from '@/components/ShareButton'
 import { SITE_URL } from '@/lib/site'
 
 interface LessonPageProps {
-  params: { slug: string }
+  // Next.js 15+ hands route params over as a promise; Next.js 16 removed the
+  // synchronous form, so both functions below await it before reading the slug.
+  params: Promise<{ slug: string }>
 }
 
 export async function generateStaticParams() {
   return lessons.map((lesson) => ({ slug: lesson.slug }))
 }
 
-export async function generateMetadata({ params }: LessonPageProps) {
+export async function generateMetadata(props: LessonPageProps) {
+  const params = await props.params
   const lesson = lessons.find((l) => l.slug === params.slug)
   if (!lesson) return {}
   const url = `${SITE_URL}/learn/${lesson.slug}`
@@ -37,7 +40,8 @@ export async function generateMetadata({ params }: LessonPageProps) {
   }
 }
 
-export default function LessonPage({ params }: LessonPageProps) {
+export default async function LessonPage(props: LessonPageProps) {
+  const params = await props.params
   const lesson = lessons.find((l) => l.slug === params.slug)
   if (!lesson) notFound()
 

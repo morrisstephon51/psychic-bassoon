@@ -17,7 +17,9 @@ Differentiator: Not an outsider studying underserved communities — worked insi
 Website: ${process.env.NEXT_PUBLIC_SITE_URL || 'https://psychic-bassoon-cam6stef.vercel.app'}
 `.trim()
 
-export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
+  // Next.js 16: route params arrive as a promise and must be awaited.
+  const params = await ctx.params
   const denied = requireMutationAuth(req)
   if (denied) return denied
 
